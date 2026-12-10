@@ -8,6 +8,18 @@
     body { max-width: 40rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; color: #111; background: #fff; }
     a { overflow-wrap: anywhere; }
     .notes li { margin-bottom: 0.75rem; }
+    .talk-date { position: relative; display: inline-block; white-space: nowrap; cursor: help; }
+    .date-tip {
+      position: absolute; left: 100%; bottom: calc(100% + 0.4rem); z-index: 10;
+      box-sizing: border-box; width: 20rem; padding: 0.5rem 0.65rem;
+      border: 1px solid #aaa; background: #fff; color: #111;
+      font-size: 0.875rem; line-height: 1.4; white-space: normal;
+      visibility: hidden; pointer-events: none;
+    }
+    .talk-date:hover .date-tip, .talk-date:focus-visible .date-tip { visibility: visible; }
+    @media (max-width: 80rem) {
+      .date-tip { position: fixed; top: 1rem; right: 1rem; bottom: auto; left: auto; width: min(20rem, calc(100vw - 2rem)); }
+    }
   </style>
   <script defer src="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-chtml.js"></script>
 </head>
@@ -24,10 +36,7 @@
       <li>All talks will be recorded and the links to videos will be put here.</li>
       <li>Chuanqi gave an online talk at 4 PM AEDT (GMT+11) on Nov 20, 2026 (<a href="https://youtu.be/XcLX9ecC8yw">Recording</a>, <a href="https://group-iso.github.io/Tutorial_materials/GpI_Tut1_slides.pdf">Slides</a>)</li>
       <li>Youming gave an online talk at 4 PM AEDT (GMT+11) on Nov 27, 2026 (<a href="https://youtu.be/IxpH5pzTso4">Recording</a>, <a href="https://group-iso.github.io/Tutorial_materials/GpI_Tut2_slides.pdf">Slides</a>, <a href="https://group-iso.github.io/Tutorial_materials/GpI_Tut2_notes.pdf">Lecture notes</a>)</li>
-      <li>Youming will give an online talk at 4 PM AEDT (GMT+11) Dec 18<s>Dec 11</s>, 2026 (<a href="https://utsmeet.zoom.us/j/9029641032?pwd=Z1J1S1h2SFhyRWQ5MGpmZ0todEJpQT09">Zoom link</a>)</li>
-      <ul>
-        <li>(Updated on 10 Dec) The third talk was postponed from 11 to 18 Dec due to Youming's end-of-year obligations.</li>
-      </ul>
+      <li>Youming will give an online talk at 4 PM AEDT (GMT+11) <span class="talk-date" tabindex="0" aria-describedby="talk-date-note">Dec 18 <s>Dec 11</s><span class="date-tip" id="talk-date-note" role="tooltip">(Updated on 10 Dec) The third talk was postponed from 11 to 18 Dec due to Youming's end-of-year obligations.</span></span>, 2026 (<a href="https://utsmeet.zoom.us/j/9029641032?pwd=Z1J1S1h2SFhyRWQ5MGpmZ0todEJpQT09">Zoom link</a>)</li>
       <li>Chuanqi will give two online talks in January, 2027 (detailed information TBC) </li>
       <li>Youming will give two online talks in February, 2027 (detailed information TBC) </li>
     </ul>
