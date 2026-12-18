@@ -1,11 +1,209 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>An Overview of Human–AI Interaction Process</title><style>body { max-width: 40rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; color: #111; background: #fff; } a { overflow-wrap: anywhere; } .notes li { margin-bottom: 0.75rem; }</style><script defer src="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-chtml.js"></script></head><body><main>
-<h2>A Review of Human–AI Interaction Process</h2>
-    <ul class="notes">
-      <li>We asked ChatGPT to work on tensor isomorphism for low slice rank tensors. This was motivated by a bottleneck case of Xiaorui Sun's <a href="https://dl.acm.org/doi/10.1145/3564246.3585250">STOC '23 breakthrough</a>, which Xiaorui had explicitly discussed at a Shonan Meeting in late April in response to a question from James B. Wilson. Following this direction, ChatGPT produced a note presenting a faster Las Vegas algorithm for tensors of low analytic rank over finite fields of odd characteristic, with expected running time \(q^{O(n+a^2)}\). <a href="GPT_generated/TI_analytic_rank.pdf">[PDF]</a></li>
-      <li>Along with the above <a href="GPT_generated/TI_analytic_rank.pdf">note</a>, we gave ChatGPT our <a href="https://epubs.siam.org/doi/10.1137/24M1719839">FOCS '24 paper</a>, and provided the following suggestion: improving the second enumeration stage alone would not improve the overall running time, because the first stage remained dominant. We requested ChatGPT to take this observation into consideration, to develop a new worst-case algorithm for the same three-tensor isomorphism problem with running time \(q^{O(n^c)}\) for some fixed \(c&lt;3/2\). The resulting note presents a deterministic algorithm over finite fields of odd characteristic with running time \(q^{O(n^{4/3}\log(n+2))}\). <a href="GPT_generated/TI_tilde_n_to_4over3_odd.pdf">[PDF]</a></li>
-      <li>In relation to the goal of a \(q^{O(n)}\)-time algorithm, we provided the following advice to ChatGPT: the underlying matrix-group structures should be computable within this time bound. This led to a note presenting a deterministic \(q^{\widetilde{O}(n)}\)-time algorithm for three-tensor isomorphism over finite fields of odd characteristic. The stronger \(q^{O(n)}\) target remained unresolved, and progress toward it stalled for an extended period despite continued attempts. <a href="GPT_generated/TI_tilde_n_odd.pdf">[PDF]</a></li>
-      <li>We noticed that an earlier improvement from \(q^{O(n^{4/3}\log(n+2))}\) to \(q^{O(n^{4/3})}\) was due to a revised potential function and selection rule. We therefore asked ChatGPT whether a similar idea could remove the logarithmic overhead from the \(q^{O(n\log(n+2))}\)-time algorithm and yield a \(q^{O(n)}\) bound. This guidance led to further work on a global amortization argument and recursive algorithm, eventually resulting in a note presenting a deterministic \(q^{O(n)}\)-time algorithm for three-tensor isomorphism over finite fields of odd characteristic. <a href="GPT_generated/TI_n_odd.pdf">[PDF]</a></li>
-      <li>We provided a FOCS '26 paper (Grochow--Ivanyos--Qiao--Sun, after it appeared on <a href="https://arxiv.org/abs/2610.00874">arXiv</a>) as a reference and asked ChatGPT to improve the worst-case running time for quadratic-form tuple isometry in characteristic two. We then asked whether this line of work could be extended to three-tensor isomorphism in characteristic two. This guidance led to a note presenting a deterministic \(q^{O(n)}\)-time algorithm for three-tensor isomorphism over finite fields of characteristic two. <a href="GPT_generated/TI_n_char2.pdf">[PDF]</a></li>
-      <li>The connection between 3TI over fields of characteristic 2 and group isomorphism is trickier than the odd counterpart. Still, given <a href="GPT_generated/TI_n_char2.pdf">the AI-generated note</a>, the 2-groups of Frattini class 2 should be within reach, so we asked GPT to work on that, and GPT gave a positive result. We then requested GPT to consider more general group classes, including p-groups and groups with non-trivial solvable radicals. During this process, ChatGPT identified the group extension and cohomology approach. This sustained guidance culminated in a note proposing a deterministic algorithm for arbitrary finite groups given by multiplication tables, with running time polynomial in the group order, drawing on the degree-3 quotient tensor module transporter (that appears in <a href="main.pdf">our current draft</a>), group-extension methods, and cohomology. <a href="GPT_generated/GI_poly.pdf">[PDF]</a></li>
-    </ul>
-</main></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A Review of Human–AI Interaction Process</title>
+  <style>
+    body {
+      max-width: 40rem;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      line-height: 1.5;
+      color: #111;
+      background: #fff;
+    }
+    h1 { font-size: 1.5rem; }
+    h2 { font-size: 1.25rem; }
+    a { overflow-wrap: anywhere; }
+    sup { line-height: 0; }
+    .notes li { margin-bottom: 0.75rem; }
+    .footnote { font-size: 0.9rem; }
+    :target { background: #fff6cc; }
+  </style>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-chtml.js"></script>
+</head>
+<body>
+<main>
+  <h1>A Review of Human–AI Interaction Process</h1>
+
+  <ul class="notes">
+    <li>
+      As preliminary experiments, we asked ChatGPT on several occasions to seek
+      improvements to our FOCS'24 algorithm <a href="#IMQSZ">[IMQ<sup>+</sup>26]</a>,
+      which builds on the strategy introduced in Xiaorui Sun's STOC'23
+      breakthrough <a href="#Sun23">[Sun25]</a>. These attempts with earlier
+      models (5.4 Sol, 5.5 Sol, and 5.6 Sol) did not yield any substantial
+      improvements.
+    </li>
+
+    <li>
+      Following the release of ChatGPT 6 Astra (hereafter GPT), we began using
+      this new model extensively for our research on 3TI. The first result was
+      a linear-length reduction from general 3TI to the full-maximum-rank case,
+      identifying the latter as a bottleneck that it suffices to solve while
+      preserving the leading exponent in the worst-case complexity.
+      <a href="https://group-iso.github.io/GPT_generated/TI_reduction.pdf">[PDF]</a>
+    </li>
+
+    <li>
+      We then revisited a publicly known bottleneck<sup><a id="fnref1" href="#fn1" aria-label="Footnote 1">1</a></sup>
+      in [<a href="#IMQSZ">IMQ<sup>+</sup>26</a>, <a href="#Sun23">Sun25</a>],
+      concerning tensors with large nonzero margins that need to be enumerated.
+      Our idea was to use slice rank <a href="#TS16">[TS16]</a> to capture the
+      relevant structure of these difficult instances, and we therefore asked
+      GPT to investigate algorithms for 3TI with low slice rank. Following this
+      direction, GPT produced a note presenting a Las Vegas algorithm for
+      tensors of low analytic rank [<a href="#GW11">GW11</a>, <a href="#Lov19">Lov19</a>]
+      (which is equivalent to slice rank up to constant factors
+      <a href="#MZ26">[MZ26, Corollary 1.5]</a>) over finite fields of odd
+      characteristic, with expected running time \(q^{O(n+a^2)}\).
+      <a href="https://group-iso.github.io/GPT_generated/TI_analytic_rank.pdf">[PDF]</a>
+    </li>
+
+    <li>
+      Along with the above note and context, we gave GPT our FOCS'24 paper
+      <a href="#IMQSZ">[IMQ<sup>+</sup>26]</a>, and provided the following
+      suggestion: improving the second enumeration stage alone would not
+      improve the overall running time, because the first stage remained
+      dominant. We requested GPT to take this observation into consideration,
+      to develop a new worst-case algorithm for the same 3TI problem with
+      running time \(q^{O(n^c)}\) for some fixed \(c&lt;3/2\). The resulting
+      note presents a deterministic algorithm over finite fields of odd
+      characteristic with running time \(q^{O(n^{4/3}\log(n+2))}\).
+      <a href="https://group-iso.github.io/GPT_generated/TI_tilde_n_to_4over3_odd.pdf">[PDF]</a>
+    </li>
+
+    <li>
+      We found that the underlying matrix-group structures should be computable
+      in \(q^{O(n)}\) time and therefore asked GPT to work along this. We also
+      explicitly asked GPT to continue using slice rank, but did not make
+      further progress under this constraint despite repeated attempts. Upon
+      reviewing GPT's work up to that point, we realized that the reduction to
+      the full-maximum-rank case had pointed to high maximum rank as a universal
+      bottleneck for 3TI itself. We further reasoned that the dimension-dependent
+      loss in the bounds relating slice rank to maximum rank prevented us from
+      obtaining a better running time bound, and we therefore asked GPT to
+      replace slice rank by maximum rank. This led to a note presenting a
+      deterministic \(q^{\widetilde{O}(n)}\)-time algorithm for 3TI over finite
+      fields of odd characteristic. The stronger \(q^{O(n)}\) target remained
+      unresolved, and progress toward it stalled for an extended period.
+      <a href="https://group-iso.github.io/GPT_generated/TI_tilde_n_odd.pdf">[PDF]</a>
+    </li>
+
+    <li>
+      We noticed that an earlier intermediate improvement from
+      \(q^{O(n^{4/3}\log(n+2))}\) to \(q^{O(n^{4/3})}\) was due to a revised
+      potential function and selection rule. We therefore asked GPT whether
+      a similar idea could remove the logarithmic overhead from the
+      \(q^{O(n\log(n+2))}\)-time algorithm and yield a \(q^{O(n)}\) bound.
+      This guidance led to a recursive reformulation and a global amortization
+      argument that charges the enumeration costs to the decrease in the
+      dimensions of the underlying vector spaces (see
+      <a href="main.pdf">Lemma 8.7(ii)</a>),
+      eventually resulting in a note presenting a deterministic
+      \(q^{O(n)}\)-time algorithm for 3TI over finite fields of odd characteristic.
+      <a href="https://group-iso.github.io/GPT_generated/TI_n_odd.pdf">[PDF]</a>
+    </li>
+
+    <li>
+      After the FOCS'26 paper by Grochow, Ivanyos, Qiao, and Sun
+      <a href="#GIQS26">[GIQS26]</a> appeared on arXiv, we provided it as a
+      reference and asked GPT to improve the worst-case running time for
+      quadratic-form tuple isometry in characteristic two. We then asked
+      whether this line of work could be extended to 3TI in characteristic
+      two. This guidance led to a note presenting a deterministic
+      \(q^{O(n)}\)-time algorithm for 3TI over finite fields of characteristic two.
+      <a href="https://group-iso.github.io/GPT_generated/TI_n_char2.pdf">[PDF]</a>
+    </li>
+
+    <li>
+      The connection between 3TI over fields of characteristic \(2\) and group
+      isomorphism is trickier than the odd counterpart. Still, given
+      <a href="https://group-iso.github.io/GPT_generated/TI_n_char2.pdf">the GPT-generated note</a>,
+      the \(2\)-groups of Frattini class \(2\) should be within reach, so we
+      asked GPT to verify that and obtained a positive result. We then
+      requested GPT to consider more general group classes, including
+      \(p\)-groups and groups with non-trivial solvable radicals. During this
+      process, GPT identified the group extension and cohomology approach.
+      This sustained guidance culminated in a note proposing a deterministic
+      algorithm for arbitrary finite groups given by multiplication tables,
+      with running time polynomial in the group order, drawing on the
+      degree-\(3\) quotient tensor module transporter
+      (<a href="main.pdf">Theorem 8.10</a>),
+      group-extension methods, and cohomology.
+      <a href="https://group-iso.github.io/GPT_generated/GI_poly.pdf">[PDF]</a>
+    </li>
+  </ul>
+
+  <hr>
+
+  <p id="fn1" class="footnote">
+    <sup>1</sup> For completeness, we note that Xiaorui Sun mentioned this
+    bottleneck case during his formal talk at a
+    <a href="https://shonan.nii.ac.jp/seminars/246/">Shonan Meeting</a>
+    in late May 2026, in response to a question from James B. Wilson. Before that,
+    the present authors had known this bottleneck independently from their
+    experience in working on <a href="#IMQSZ">[IMQ<sup>+</sup>26]</a>.
+    <a href="#fnref1" aria-label="Back to the text">↩</a>
+  </p>
+
+  <h2>References</h2>
+
+  <p id="GIQS26">
+    [GIQS26] Joshua A. Grochow, Gábor Ivanyos, Youming Qiao, and Xiaorui Sun.
+    <a href="https://arxiv.org/abs/2610.00874v1">Beyond odd characteristic:
+    Faster isomorphism testing of \(2\)-groups of Frattini class 2</a>.
+    FOCS 2026.
+  </p>
+
+  <p id="GW11">
+    [GW11] W. T. Gowers and J. Wolf.
+    <a href="https://doi.org/10.1007/s00039-010-0106-3">Linear forms and
+    higher-degree uniformity for functions on \(\mathbb{F}_p^n\)</a>.
+    Geometric and Functional Analysis, 21(1):36–69, 2011.
+  </p>
+
+  <p id="IMQSZ">
+    [IMQ<sup>+</sup>26] Gábor Ivanyos, Euan J. Mendoza, Youming Qiao,
+    Xiaorui Sun, and Chuanqi Zhang.
+    <a href="https://doi.org/10.1137/24M1719839">Faster isomorphism testing
+    of \(p\)-groups of Frattini class 2</a>.
+    SIAM Journal on Computing, FOCS24-115–FOCS24-136, 2026.
+    Originally appeared in
+    <a href="https://doi.org/10.1109/FOCS61266.2024.00090">FOCS 2024</a>.
+  </p>
+
+  <p id="Lov19">
+    [Lov19] Shachar Lovett.
+    <a href="https://doi.org/10.19086/da.8654">The analytic rank of tensors
+    and its applications</a>.
+    Discrete Analysis, 2019(7):1–10, 2019.
+  </p>
+
+  <p id="MZ26">
+    [MZ26] Guy Moshkovitz and Daniel G. Zhu.
+    <a href="https://arxiv.org/abs/2603.11038">Schur complements for tensors
+    and multilinear commutative rank</a>.
+    arXiv:2603.11038, 2026.
+  </p>
+
+  <p id="Sun23">
+    [Sun25] Xiaorui Sun.
+    <a href="https://doi.org/10.1137/23M1603522">Faster isomorphism for
+    \(p\)-groups of class 2 and exponent \(p\)</a>.
+    SIAM Journal on Computing, STOC23-275–STOC23-324, 2025.
+    Originally appeared in
+    <a href="https://doi.org/10.1145/3564246.3585250">STOC 2023</a>.
+  </p>
+
+  <p id="TS16">
+    [TS16] Terence Tao and Will Sawin.
+    <a href="https://terrytao.wordpress.com/2016/08/24/notes-on-the-slice-rank-of-tensors/">Notes on the “slice rank” of tensors</a>.
+    What's New, 2016.
+  </p>
+
+  <p><a href="index.html">Return to Main Page</a></p>
+</main>
+</body>
+</html>
